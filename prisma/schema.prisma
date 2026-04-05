@@ -7,3 +7,140 @@ datasource db {
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
+
+enum Frequency {
+  weekly
+  biweekly
+  monthly
+  quarterly
+  annual
+}
+
+enum ActivityType {
+  phone
+  text
+  email
+  zoom
+  coffee
+  meal
+  walk
+  hike
+  golf
+  simulator
+  couples_dinner
+  group_event
+}
+
+enum ImportSource {
+  iphone
+  yahoo
+  outlook
+  manual
+}
+
+enum ContactStatus {
+  active
+  archived
+}
+
+enum MessageStatus {
+  draft
+  approved
+  sent
+}
+
+enum Direction {
+  inbound
+  outbound
+}
+
+enum CoupleInviteMode {
+  one
+  both
+}
+
+enum EventStatus {
+  planning
+  confirmed
+  completed
+  cancelled
+}
+
+model Contact {
+  id               String        @id @default(cuid())
+  firstName        String
+  lastName         String
+  phone            String?
+  email            String?
+  frequency        Frequency?
+  interactionTypes String[]
+  activityTags     String[]
+  notes            String?
+  lastContactDate  DateTime?
+  priorityFlag     Boolean       @default(false)
+  snoozedUntil     DateTime?
+  outreachPaused   Boolean       @default(false)
+  spouseId         String?
+  source           ImportSource  @default(manual)
+  status           ContactStatus @default(active)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  interactions Interaction[]
+  spouse       Contact?      @relation("Spouse", fields: [spouseId], references: [id])
+  spouseOf     Contact[]     @relation("Spouse")
+  messages     Message[]
+}
+
+model Interaction {
+  id        String       @id @default(cuid())
+  contactId String
+  date      DateTime
+  type      ActivityType
+  notes     String?
+  outcome   String?
+  createdAt DateTime     @default(now())
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+}
+
+model Event {
+  id               String           @id @default(cuid())
+  title            String
+  date             DateTime?
+  time             String?
+  location         String?
+  attendeeIds      String[]
+  coupleInviteMode CoupleInviteMode @default(one)
+  status           EventStatus      @default(planning)
+  pollLink         String?
+  reminderSent     Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+}
+
+model Message {
+  id             String        @id @default(cuid())
+  contactId      String
+  channel        String
+  direction      Direction     @default(outbound)
+  content        String
+  aiDraftContext Json?
+  status         MessageStatus @default(draft)
+  approvedAt     DateTime?
+  sentAt         DateTime?
+  createdAt      DateTime      @default(now())
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id               String   @id @default(cuid())
+  name             String
+  email            String   @unique
+  queueSize        Int      @default(7)
+  notificationDay  String   @default("monday")
+  notificationTime String   @default("07:00")
+  yahooCalendarToken String?
+  mailToken        String?
+  createdAt        DateTime @default(now())
+}
