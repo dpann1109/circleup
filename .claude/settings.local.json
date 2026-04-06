@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(rm -rf circleup-temp/node_modules)",
+      "Bash(rm -rf circleup-temp)",
+      "Bash(cmd /c \"rmdir /s /q \\\\\"c:\\\\Users\\\\dpann\\\\OneDrive\\\\Visual Studio Projects\\\\CircleUp\\\\circleup-temp\\\\\"\")",
+      "Bash(echo \"Exit: $?\")",
+      "Bash(npx vitest:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(npx prisma:*)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); pkgs=d.get\\('packages',{}\\); print\\('vitest:', pkgs.get\\('node_modules/vitest',{}\\).get\\('version','?'\\)\\); print\\('@vitejs/plugin-react:', pkgs.get\\('node_modules/@vitejs/plugin-react',{}\\).get\\('version','?'\\)\\); print\\('next:', pkgs.get\\('node_modules/next',{}\\).get\\('version','?'\\)\\)\")",
+      "Bash(node -e \"const d=require\\('./package-lock.json'\\); const p=d.packages||{}; ['vitest','@vitejs/plugin-react','next','@testing-library/react','@testing-library/jest-dom'].forEach\\(k=>{ const entry=p['node_modules/'+k]; console.log\\(k+':', entry?entry.version:'NOT FOUND'\\); }\\)\")",
+      "Bash(npm test:*)"
+    ]
+  }
+}

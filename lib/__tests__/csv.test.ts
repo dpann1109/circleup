@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseCsv, detectColumnMapping, CsvSource } from '../import/csv'
+import { parseCsv, detectColumnMapping } from '../import/csv'
 
 const yahooCsv = `First Name,Last Name,Email,Mobile Phone
 Mike,Reynolds,mike@example.com,+14155550101
