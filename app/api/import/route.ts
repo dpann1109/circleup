@@ -40,19 +40,20 @@ export async function POST(request: NextRequest) {
 
     for (const contact of batch) {
       try {
-        // Duplicate detection by email or phone
-        const existing = await prisma.contact.findFirst({
-          where: {
-            OR: [
-              contact.email ? { email: contact.email } : {},
-              contact.phone ? { phone: contact.phone } : {},
-            ].filter((c) => Object.keys(c).length > 0),
-          },
-        })
+        // Duplicate detection by email or phone (skip check if neither present)
+        const dedupeFilters = [
+          contact.email ? { email: contact.email } : null,
+          contact.phone ? { phone: contact.phone } : null,
+        ].filter(Boolean) as Array<{ email: string } | { phone: string }>
 
-        if (existing) {
-          skipped++
-          continue
+        if (dedupeFilters.length > 0) {
+          const existing = await prisma.contact.findFirst({
+            where: { OR: dedupeFilters },
+          })
+          if (existing) {
+            skipped++
+            continue
+          }
         }
 
         await prisma.contact.create({
