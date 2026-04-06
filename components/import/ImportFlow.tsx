@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 
 type ImportSource = 'iphone' | 'yahoo' | 'outlook'
-type Step = 'select' | 'upload' | 'importing' | 'done'
+type Step = 'select' | 'upload' | 'preview' | 'importing' | 'done'
 
 interface ImportResult {
   imported: number
@@ -45,16 +45,47 @@ export function ImportFlow() {
   const [progress, setProgress] = useState(0)
   const [result, setResult] = useState<ImportResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [previewData, setPreviewData] = useState<{
+    totalRows: number
+    preview: Array<{ firstName: string; lastName: string; email: string; phone: string }>
+    headers?: string[]
+    mapping?: Record<string, string | undefined>
+  } | null>(null)
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file || !source) return
 
+    setPendingFile(file)
+    setStep('importing') // show spinner while fetching preview
+    setProgress(20)
+    setError(null)
+
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('source', source)
+
+    try {
+      const res = await fetch('/api/import/preview', { method: 'POST', body: formData })
+      if (!res.ok) throw new Error('Preview failed')
+      const data = await res.json()
+      setPreviewData(data)
+      setProgress(0)
+      setStep('preview')
+    } catch {
+      setError('Could not read file. Please check the format and try again.')
+      setStep('upload')
+    }
+  }
+
+  async function handleConfirmImport() {
+    if (!pendingFile || !source) return
     setStep('importing')
     setProgress(10)
 
     const formData = new FormData()
-    formData.append('file', file)
+    formData.append('file', pendingFile)
     formData.append('source', source)
 
     try {
@@ -67,8 +98,8 @@ export function ImportFlow() {
       setProgress(100)
       setStep('done')
     } catch {
-      setError('Something went wrong. Please try again.')
-      setStep('upload')
+      setError('Import failed. Please try again.')
+      setStep('preview')
     }
   }
 
@@ -123,6 +154,56 @@ export function ImportFlow() {
             className="sr-only"
           />
         </label>
+      </div>
+    )
+  }
+
+  if (step === 'preview' && previewData && source) {
+    return (
+      <div>
+        <button onClick={() => setStep('upload')} className="text-slate-400 text-sm mb-4 flex items-center gap-1">
+          ‹ Back
+        </button>
+
+        <div className="bg-slate-800 rounded-xl p-4 mb-4">
+          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+            {previewData.totalRows} contacts detected
+          </p>
+
+          {/* Column mapping (CSV only) */}
+          {previewData.mapping && (
+            <div className="mb-4">
+              <p className="text-xs text-slate-400 mb-2">Fields mapped automatically:</p>
+              <div className="grid grid-cols-2 gap-2">
+                {Object.entries(previewData.mapping).map(([field, col]) => (
+                  <div key={field} className="flex items-center gap-2">
+                    <span className="text-xs text-slate-500 capitalize w-20">{field}:</span>
+                    <span className={`text-xs px-2 py-0.5 rounded ${col ? 'bg-emerald-900 text-emerald-300' : 'bg-slate-700 text-slate-500'}`}>
+                      {col ?? 'not found'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Preview rows */}
+          <p className="text-xs text-slate-400 mb-2">First 3 contacts:</p>
+          <div className="flex flex-col gap-1.5">
+            {previewData.preview.map((row, i) => (
+              <div key={i} className="bg-slate-700 rounded-lg px-3 py-2">
+                <p className="text-sm text-slate-200 font-medium">{row.firstName} {row.lastName}</p>
+                <p className="text-xs text-slate-500">{row.email || '—'} · {row.phone || '—'}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {error && <p className="text-sm text-red-400 mb-3">{error}</p>}
+
+        <Button variant="primary" size="lg" onClick={handleConfirmImport}>
+          Import {previewData.totalRows} contacts →
+        </Button>
       </div>
     )
   }

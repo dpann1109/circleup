@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { ImportFlow } from '@/components/import/ImportFlow'
+import { QueueSizePicker } from '@/components/settings/QueueSizePicker'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,16 +21,7 @@ export default async function SettingsPage() {
       </div>
 
       {/* Queue size */}
-      <div className="bg-slate-800 rounded-xl px-4 py-4 mb-4">
-        <div className="flex justify-between items-center">
-          <div>
-            <p className="text-sm font-semibold text-slate-100">Weekly queue size</p>
-            <p className="text-xs text-slate-500 mt-0.5">Contacts shown per week</p>
-          </div>
-          <span className="text-lg font-bold text-indigo-400">{user?.queueSize ?? 7}</span>
-        </div>
-        <p className="text-xs text-slate-600 mt-2">Editable in a future update (range: 5–10)</p>
-      </div>
+      <QueueSizePicker current={user?.queueSize ?? 7} />
 
       {/* Bottom nav */}
       <div className="h-20" />
