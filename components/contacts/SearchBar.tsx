@@ -1,20 +1,25 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTransition, useState } from 'react'
+import { useTransition, useState, useRef } from 'react'
 
 export function SearchBar() {
   const router = useRouter()
   const [, startTransition] = useTransition()
   const [value, setValue] = useState('')
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setValue(e.target.value)
-    startTransition(() => {
-      if (e.target.value.trim()) {
-        router.push(`/contacts?search=${encodeURIComponent(e.target.value.trim())}`)
+    const q = e.target.value
+    setValue(q)
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(() => {
+      if (q.trim()) {
+        startTransition(() => {
+          router.push(`/contacts?search=${encodeURIComponent(q.trim())}`)
+        })
       }
-    })
+    }, 300)
   }
 
   return (

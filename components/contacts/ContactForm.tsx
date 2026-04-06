@@ -60,6 +60,7 @@ export function ContactForm({ initial = {} }: ContactFormProps) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form),
     })
+    if (!res.ok) return
     const contact = await res.json()
     startTransition(() => router.push(`/contacts/${contact.id}`))
   }

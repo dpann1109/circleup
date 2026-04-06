@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -38,6 +38,14 @@ export function LogInteractionForm({
   const [type, setType] = useState('phone')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
   const [notes, setNotes] = useState('')
+
+  useEffect(() => {
+    if (open) {
+      setType('phone')
+      setDate(new Date().toISOString().split('T')[0])
+      setNotes('')
+    }
+  }, [open])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

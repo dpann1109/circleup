@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 
 type ImportSource = 'iphone' | 'yahoo' | 'outlook'
@@ -38,6 +39,7 @@ const SOURCE_INFO = {
 }
 
 export function ImportFlow() {
+  const router = useRouter()
   const [step, setStep] = useState<Step>('select')
   const [source, setSource] = useState<ImportSource | null>(null)
   const [progress, setProgress] = useState(0)
@@ -167,7 +169,7 @@ export function ImportFlow() {
           Next: go to Contacts and assign frequency + activity tags.
         </p>
         <div className="flex flex-col gap-2">
-          <Button variant="primary" size="lg" onClick={() => { window.location.href = '/contacts' }}>
+          <Button variant="primary" size="lg" onClick={() => router.push('/contacts')}>
             Go to Contacts →
           </Button>
           <Button variant="ghost" size="md" onClick={() => { setStep('select'); setResult(null) }}>

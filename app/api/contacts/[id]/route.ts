@@ -42,7 +42,6 @@ export async function PATCH(
       notes: body.notes,
       priorityFlag: body.priorityFlag,
       spouseId: body.spouseId,
-      status: body.status,
     },
   })
 

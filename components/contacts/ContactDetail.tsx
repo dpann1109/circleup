@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Avatar } from '@/components/ui/Avatar'
 import { UrgencyBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -100,9 +101,9 @@ export function ContactDetail({ contact }: { contact: Contact }) {
         <button onClick={() => router.back()} className="text-slate-400 hover:text-slate-200 text-sm flex items-center gap-1">
           ‹ Back
         </button>
-        <a href={`/contacts/${contact.id}/edit`} className="text-sm text-indigo-400 hover:text-indigo-300">
+        <Link href={`/contacts/${contact.id}/edit`} className="text-sm text-indigo-400 hover:text-indigo-300">
           Edit
-        </a>
+        </Link>
       </div>
 
       {/* Header */}
@@ -222,9 +223,9 @@ export function ContactDetail({ contact }: { contact: Contact }) {
         <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Spouse / Partner</p>
         {contact.spouse ? (
           <div className="flex items-center justify-between bg-slate-800 rounded-xl px-4 py-3">
-            <a href={`/contacts/${contact.spouse.id}`} className="text-sm text-indigo-400 hover:text-indigo-300">
+            <Link href={`/contacts/${contact.spouse.id}`} className="text-sm text-indigo-400 hover:text-indigo-300">
               💍 {contact.spouse.firstName} {contact.spouse.lastName}
-            </a>
+            </Link>
             <button onClick={unlinkSpouse} className="text-xs text-slate-500 hover:text-red-400">Unlink</button>
           </div>
         ) : (
@@ -292,6 +293,25 @@ export function ContactDetail({ contact }: { contact: Contact }) {
         open={logOpen}
         onClose={() => setLogOpen(false)}
       />
+
+      {/* Bottom nav spacer */}
+      <div className="h-20" />
+
+      {/* Bottom nav */}
+      <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 px-4 py-3 flex justify-around max-w-2xl mx-auto">
+        <Link href="/queue" className="flex flex-col items-center gap-1">
+          <span className="text-slate-500 text-xl">🏠</span>
+          <span className="text-xs text-slate-500">Queue</span>
+        </Link>
+        <Link href="/contacts" className="flex flex-col items-center gap-1">
+          <span className="text-slate-500 text-xl">👥</span>
+          <span className="text-xs text-slate-500">Contacts</span>
+        </Link>
+        <Link href="/settings" className="flex flex-col items-center gap-1">
+          <span className="text-slate-500 text-xl">⚙️</span>
+          <span className="text-xs text-slate-500">Settings</span>
+        </Link>
+      </div>
     </div>
   )
 }

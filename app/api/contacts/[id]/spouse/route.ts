@@ -20,6 +20,14 @@ export async function POST(
     return NextResponse.json({ error: 'Cannot link contact to themselves' }, { status: 400 })
   }
 
+  const spouseExists = await prisma.contact.findUnique({
+    where: { id: spouseId },
+    select: { id: true },
+  })
+  if (!spouseExists) {
+    return NextResponse.json({ error: 'Spouse contact not found' }, { status: 404 })
+  }
+
   // Set bidirectionally in a transaction
   await prisma.$transaction([
     prisma.contact.update({
