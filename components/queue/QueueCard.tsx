@@ -64,6 +64,9 @@ export function QueueCard({ contact }: QueueCardProps) {
                 {activityIcon} {topActivity.replace('_', ' ')}
               </span>
             )}
+            {contact.frequency && (
+              <span className="text-xs text-slate-600 capitalize">{contact.frequency}</span>
+            )}
           </div>
         </div>
         <span className="text-slate-500 text-lg ml-2">›</span>
